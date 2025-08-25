@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.A. Flavours: A Recipe App</title>
+    <!-- Use the Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            color: #333;
+        }
+        /* Custom scrollbar for recipe content */
+        .recipe-content-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .recipe-content-container::-webkit-scrollbar-track {
+            background: #e2e8f0; /* Light gray background */
+            border-radius: 10px;
+        }
+        .recipe-content-container::-webkit-scrollbar-thumb {
+            background-color: #64748b; /* Slate gray thumb */
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+        /* Custom modal transition */
+        .modal {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+        .modal.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        .modal.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header Section -->
+    <header class="bg-white shadow-sm p-4 md:p-6 mb-8 rounded-b-xl">
+        <div class="container mx-auto">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-slate-800">S.A. Flavours</h1>
+            <p class="text-center text-md md:text-lg text-slate-600 mt-2">A Taste of South Africa</p>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto p-4">
+        <!-- Recipe Grid -->
+        <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Recipe cards will be dynamically added here by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Recipe Modal (initially hidden) -->
+    <div id="recipe-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden modal">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 md:p-8 relative transform scale-100 transition-transform">
+            <!-- Close Button -->
+            <button id="close-modal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            
+            <!-- Modal Content (dynamically populated) -->
+            <div id="modal-content" class="recipe-content-container max-h-[80vh] overflow-y-auto">
+                <img id="modal-image" src="" alt="Recipe Image" class="w-full h-48 object-cover rounded-xl mb-4">
+                <h2 id="modal-title" class="text-2xl md:text-3xl font-bold text-slate-800 mb-2"></h2>
+                
+                <h3 class="text-xl font-semibold text-slate-700 mt-6 mb-2">Ingredients</h3>
+                <ul id="modal-ingredients" class="list-disc list-inside text-slate-600 space-y-1 pl-4 mb-4"></ul>
+                
+                <h3 class="text-xl font-semibold text-slate-700 mt-6 mb-2">Instructions</h3>
+                <ol id="modal-instructions" class="list-decimal list-inside text-slate-600 space-y-2 pl-4"></ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data for South African Recipes
+        // This is a JavaScript array of objects. Each object is a single recipe.
+        // The image paths below are now relative. This means you need to:
+        // 1. Create a new folder named 'images' in the same directory as this HTML file.
+        // 2. Place your image files inside that 'images' folder.
+        // 3. Name the images to match the file paths below (e.g., 'bobotie.jpg').
+        // Remember to use a local web server (like VS Code's "Live Server" extension)
+        // to view your local images correctly.
+        const recipes = [
+            {
+                id: 1,
+                name: "Bobotie",
+                description: "A classic Cape Malay dish with a curried mince base and a savoury egg custard topping.",
+                image: "images/bobotie.jpg", // Changed to a relative path
+                ingredients: [
+                    "1 tbsp olive oil",
+                    "1 large onion, finely chopped",
+                    "2 cloves garlic, crushed",
+                    "1 kg beef mince",
+                    "2 slices of bread, soaked in milk",
+                    "2 tbsp curry powder",
+                    "1 tbsp apricot jam",
+                    "1/2 cup raisins",
+                    "2 bay leaves",
+                    "For the topping:",
+                    "2 eggs",
+                    "1 cup milk",
+                    "A pinch of salt"
+                ],
+                instructions: [
+                    "Preheat oven to 180°C (350°F).",
+                    "Sauté onion and garlic in olive oil until soft.",
+                    "Add mince and brown it. Drain any excess fat.",
+                    "Squeeze milk from the bread and add the bread to the mince along with curry powder, jam, raisins, and salt. Mix well.",
+                    "Spoon mixture into an ovenproof dish. Press down firmly and smooth the top.",
+                    "Arrange bay leaves on top. Whisk eggs and milk together, then pour over the mince.",
+                    "Bake for 30-40 minutes, or until the custard is set and golden brown."
+                ]
+            },
+            {
+                id: 2,
+                name: "Milk Tart (Melktert)",
+                description: "A beloved dessert with a sweet pastry crust and a creamy, milky filling, dusted with cinnamon.",
+                image: "images/milktart.jpg", // Changed to a relative path
+                ingredients: [
+                    "For the crust:",
+                    "150g flour",
+                    "75g butter, cold and cubed",
+                    "2 tbsp cold water",
+                    "1 pinch salt",
+                    "For the filling:",
+                    "4 cups milk",
+                    "1 cinnamon stick",
+                    "1 cup sugar",
+                    "4 tbsp cornflour",
+                    "2 large eggs",
+                    "1 tsp vanilla extract",
+                    "Ground cinnamon for dusting"
+                ],
+                instructions: [
+                    "To make the crust, combine flour and salt, then rub in butter until it resembles breadcrumbs. Add water and mix to form a dough. Chill for 30 minutes.",
+                    "Preheat oven to 180°C (350°F). Roll out the dough and press into a tart tin. Bake for 15 minutes, then set aside.",
+                    "For the filling, heat 3 cups of milk and the cinnamon stick in a saucepan until simmering.",
+                    "In a separate bowl, whisk cornflour, sugar, eggs, and the remaining 1 cup of cold milk until smooth.",
+                    "Remove the cinnamon stick from the hot milk. Slowly pour the hot milk into the egg mixture, whisking constantly.",
+                    "Pour the mixture back into the saucepan and cook over medium heat, stirring until thick. Stir in vanilla.",
+                    "Pour the filling into the pre-baked crust. Let it cool completely before dusting with ground cinnamon."
+                ]
+            },
+            {
+                id: 3,
+                name: "Vetkoek",
+                description: "Deep-fried dough balls, often served with savoury mince or cheese, a true comfort food.",
+                image: "images/vetkoek.jpg", // Changed to a relative path
+                ingredients: [
+                    "500g all-purpose flour",
+                    "10g instant yeast",
+                    "1 tsp salt",
+                    "1 tbsp sugar",
+                    "350ml lukewarm water",
+                    "Vegetable oil for frying"
+                ],
+                instructions: [
+                    "In a large bowl, mix flour, yeast, salt, and sugar.",
+                    "Gradually add the lukewarm water and mix until a soft dough forms. Knead for 5-10 minutes until smooth and elastic.",
+                    "Place the dough in a greased bowl, cover with a cloth, and let it rise in a warm place until doubled in size (about 1 hour).",
+                    "Gently punch down the dough and divide it into small balls.",
+                    "Heat oil in a deep pot to 180°C (350°F).",
+                    "Carefully place the dough balls in the hot oil. Fry for about 2-3 minutes per side, or until golden brown and cooked through.",
+                    "Remove from oil and drain on paper towels. Serve warm with your favourite filling."
+                ]
+            }
+        ];
+
+        // Get the main elements from the HTML
+        const recipeGrid = document.getElementById('recipe-grid');
+        const recipeModal = document.getElementById('recipe-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalImage = document.getElementById('modal-image');
+        const modalIngredients = document.getElementById('modal-ingredients');
+        const modalInstructions = document.getElementById('modal-instructions');
+
+        // Function to create and display the recipe cards
+        function renderRecipes() {
+            // Loop through each recipe in our data array
+            recipes.forEach(recipe => {
+                // Create a div element for the recipe card
+                const card = document.createElement('div');
+                // Set a custom data attribute to store the recipe's ID
+                card.dataset.id = recipe.id;
+                // Add Tailwind classes for styling the card
+                card.classList.add('bg-white', 'rounded-2xl', 'shadow-lg', 'p-4', 'cursor-pointer', 'transition-transform', 'duration-200', 'hover:scale-105', 'hover:shadow-xl');
+                
+                // Set the inner HTML of the card using a template literal
+                card.innerHTML = `
+                    <img src="${recipe.image}" alt="${recipe.name}" class="w-full h-48 object-cover rounded-xl mb-4">
+                    <h2 class="text-xl font-semibold text-slate-800 mb-2">${recipe.name}</h2>
+                    <p class="text-slate-600 text-sm">${recipe.description}</p>
+                `;
+                
+                // Add a click event listener to the card
+                card.addEventListener('click', () => {
+                    openRecipeModal(recipe.id);
+                });
+
+                // Append the card to the main recipe grid
+                recipeGrid.appendChild(card);
+            });
+        }
+
+        // Function to open the modal and populate it with recipe data
+        function openRecipeModal(recipeId) {
+            // Find the recipe object that matches the clicked ID
+            const recipe = recipes.find(r => r.id === recipeId);
+            
+            if (recipe) {
+                // Set the title, image, and clear previous content
+                modalTitle.textContent = recipe.name;
+                modalImage.src = recipe.image;
+                modalIngredients.innerHTML = '';
+                modalInstructions.innerHTML = '';
+
+                // Populate ingredients list
+                recipe.ingredients.forEach(ingredient => {
+                    const li = document.createElement('li');
+                    li.textContent = ingredient;
+                    modalIngredients.appendChild(li);
+                });
+
+                // Populate instructions list
+                recipe.instructions.forEach(instruction => {
+                    const li = document.createElement('li');
+                    li.textContent = instruction;
+                    modalInstructions.appendChild(li);
+                });
+
+                // Show the modal by removing the 'hidden' class and adding the 'visible' class
+                recipeModal.classList.remove('hidden');
+                setTimeout(() => {
+                    recipeModal.classList.add('visible');
+                }, 10); // Small delay for the transition to work
+            }
+        }
+
+        // Function to close the modal
+        function closeModal() {
+            // Hide the modal by removing the 'visible' class and adding the 'hidden' class
+            recipeModal.classList.remove('visible');
+            setTimeout(() => {
+                recipeModal.classList.add('hidden');
+            }, 300); // Wait for the transition to finish before hiding
+        }
+
+        // Add event listener to the close button
+        closeModalBtn.addEventListener('click', closeModal);
+
+        // Close modal if user clicks outside of the modal content
+        recipeModal.addEventListener('click', (e) => {
+            if (e.target.id === 'recipe-modal') {
+                closeModal();
+            }
+        });
+
+        // Initial call to render the recipes on page load
+        document.addEventListener('DOMContentLoaded', renderRecipes);
+
+    </script>
+
+</body>
+</html>
